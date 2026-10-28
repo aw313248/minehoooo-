@@ -6,6 +6,7 @@ import Link from "next/link";
 import ScrollUnlock from "@/components/ScrollUnlock";
 import { fieldNotes, type NoteCategory } from "@/data/fieldNotes";
 import HiggsfieldRef from "@/components/HiggsfieldRef";
+import InnerPageNav from "@/components/InnerPageNav";
 import { useEffect } from "react";
 
 // 兩個入口：AI 工具 ／ 旅遊（Kino 拍片與旅行筆記都算旅遊）
@@ -37,32 +38,16 @@ export default function FieldNotesIndex() {
   const hasActive = fieldNotes.length > 0;
 
   return (
-    <main className="fn-root" style={{ overflowY: "auto" }}>
+    <main className="fn-root">
       <ScrollUnlock />
 
-      {/* ── Sticky nav ── */}
-      <header className="fn-nav" aria-label="Site navigation">
-        <div className="fn-nav-inner">
-          <Link href="/" className="fn-back">
-            <span aria-hidden>←</span>
-            <span>MINEH4O</span>
-          </Link>
-          <a
-            href="https://www.instagram.com/minehoooo.arw/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="fn-ig"
-          >
-            @minehoooo.arw
-          </a>
-        </div>
-      </header>
+      <InnerPageNav active="notes" />
 
       <div className="fn-body">
         {/* ── Masthead ── */}
         <div className="fn-masthead">
           <p className="fn-eyebrow">06 — Field Notes</p>
-          <h1 className="fn-h1">現場筆記</h1>
+          <h1 className="fn-h1">FIELD NOTES<span>現場筆記</span></h1>
           <p className="fn-sub">
             Oscar 的影像工作筆記，Kino 設定、電影感色調、AI 工具、街拍思維——
             <br />
@@ -96,9 +81,6 @@ export default function FieldNotesIndex() {
           </div>
         )}
 
-        {/* ── Higgsfield 邀請橫幅（筆記最外層）── */}
-        <HiggsfieldRef variant="banner" />
-
         {/* ── Article list ── */}
         <div className="fn-list">
           {visible.length === 0 && (
@@ -120,7 +102,8 @@ export default function FieldNotesIndex() {
                     alt={note.title}
                     fill
                     className="object-cover fn-img"
-                    sizes="(max-width: 680px) 100vw, 320px"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 720px"
+                    priority={i === 0}
                   />
                 ) : (
                   <div className="fn-img-placeholder">{note.categoryLabel}</div>
@@ -153,319 +136,85 @@ export default function FieldNotesIndex() {
                   <p className="fn-card-subtitle">{note.subtitle}</p>
                 )}
                 <p className="fn-card-excerpt">{note.excerpt}</p>
-                <span className="fn-card-read">Read →</span>
+                <span className="fn-card-read">閱讀筆記 <span aria-hidden>↗</span></span>
               </div>
             </Link>
           ))}
         </div>
+
+        <div className="fn-referral"><HiggsfieldRef variant="banner" /></div>
 
         {/* ── Back CTA ── */}
         <div className="fn-footer">
           <Link href="/" className="fn-footer-back">
             ← 回到 MINEH4O 作品集
           </Link>
+          <a href="https://www.instagram.com/minehoooo.arw/" target="_blank" rel="noopener noreferrer" className="fn-footer-back">@minehoooo.arw ↗</a>
         </div>
       </div>
 
       <style>{`
-        .fn-root {
-          min-height: 100vh;
-          background: #000;
-          color: #fff;
+        body:has(.fn-root) { overflow: visible !important; }
+        .fn-root { min-height: 100dvh; background: #050505; color: #f5f5f7; }
+        .fn-body { max-width: 1440px; margin: 0 auto; padding: 62px clamp(20px, 4vw, 64px) 64px; }
+        .fn-masthead { position: relative; padding-bottom: 44px; }
+        .fn-eyebrow, .fn-card-meta, .fn-card-cat, .fn-card-read, .fn-footer-back { font-family: var(--font-space-mono), monospace; }
+        .fn-eyebrow { margin: 0 0 22px; font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: #a1a1a6; }
+        .fn-h1 { display: flex; align-items: baseline; gap: 28px; font-family: var(--font-bebas), Impact, sans-serif; font-size: clamp(74px, 11.6vw, 168px); line-height: .94; letter-spacing: -.015em; font-weight: 400; margin: 0 0 26px; }
+        .fn-h1 span { font-family: var(--font-geist-sans), 'PingFang TC', sans-serif; font-size: clamp(18px, 2vw, 28px); letter-spacing: -.03em; font-weight: 500; }
+        .fn-sub { max-width: 640px; color: #a1a1a6; font-size: 15px; line-height: 1.85; margin: 0; }
+        .fn-tabs-wrap { display: flex; gap: 8px; padding: 0 0 28px; margin-bottom: 32px; }
+        .fn-tab { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 11px 20px; background: #ffffff08; border: 1px solid transparent; border-radius: 999px; color: #b8b6b1; font-size: 12px; cursor: pointer; transition: background .2s, color .2s; }
+        .fn-tab[data-active="true"] { color: #050505; background: #f2f0ea; }
+        .fn-tab:hover { color: #fff; background: #ffffff18; }
+        .fn-tab[data-active="true"]:hover { color: #050505; background: #fff; }
+        .fn-tab-count { font-family: var(--font-space-mono), monospace; font-size: 10px; opacity: .7; }
+        .fn-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; row-gap: 72px; }
+        .fn-card { min-width: 0; display: flex; flex-direction: column; text-decoration: none; background: #ffffff04; border-radius: 28px; padding: 18px; transition: background .2s; }
+        .fn-card:hover { background: #ffffff08; }
+        .fn-card:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 5vw, 72px); padding: 24px; border-radius: 32px; }
+        .fn-card-img { position: relative; aspect-ratio: 16 / 10; background: #151517; overflow: hidden; border-radius: 22px; }
+        .fn-card:first-child .fn-card-img { aspect-ratio: 4 / 3; }
+        .fn-img { transition: transform .65s cubic-bezier(.16,1,.3,1); }
+        .fn-card-cat { position: absolute; top: 16px; left: 16px; padding: 8px 12px; border-radius: 999px; background: #050505a6; backdrop-filter: blur(12px); font-size: 9px; letter-spacing: .12em; color: #f5f5f7; }
+        .fn-img-placeholder { display: grid; place-items: center; height: 100%; color: #a1a1a6; }
+        .fn-card-body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 6px 6px; }
+        .fn-card:first-child .fn-card-body { justify-content: center; padding: 20px 0; }
+        .fn-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #a1a1a6; font-size: 10px; letter-spacing: .08em; }
+        .fn-card-sep { color: #77777b; }
+        .fn-card-tool { background: #ffffff0a; border-radius: 999px; padding: 4px 8px; }
+        .fn-card-title { font-family: var(--font-geist-sans), 'PingFang TC', sans-serif; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.45; letter-spacing: -.03em; font-weight: 500; color: #f5f5f7; margin: 0; text-wrap: balance; }
+        .fn-card:first-child .fn-card-title { font-size: clamp(30px, 3.15vw, 44px); line-height: 1.4; }
+        .fn-card-subtitle { font-size: 14px; color: #bebec2; line-height: 1.75; margin: 0; }
+        .fn-card-excerpt { font-size: 14px; color: #a1a1a6; line-height: 1.85; margin: 0; }
+        .fn-card-read { display: inline-flex; gap: 24px; align-items: center; min-height: 44px; padding: 12px 16px; margin-top: 6px; border-radius: 999px; background: #ffffff0a; color: #f5f5f7; font-size: 11px; letter-spacing: .08em; }
+        .fn-card-read span { transition: transform .2s; }
+        @media (hover: hover) { .fn-card:hover .fn-img { transform: scale(1.015); } .fn-card:hover .fn-card-read span { transform: translate(2px,-2px); } }
+        .fn-empty { padding: 40px 0; color: #a1a1a6; }
+        .fn-referral { margin-top: 64px; }
+        .fn-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 36px; border-top: 1px solid #ffffff24; padding-top: 32px; }
+        .fn-footer-back { display: inline-flex; min-height: 44px; align-items: center; padding: 12px 16px; border-radius: 999px; background: #ffffff06; text-decoration: none; color: #d1d1d6; font-size: 11px; letter-spacing: .08em; }
+        .fn-root a:focus-visible, .fn-root button:focus-visible { outline: 2px solid #f2f0ea; outline-offset: 6px; }
+        @media(max-width: 760px) {
+          .fn-body { padding-top: 44px; }
+          .fn-h1 { flex-direction: column; align-items: flex-start; gap: 18px; font-size: clamp(64px, 14vw, 108px); }
+          .fn-h1 span { font-size: 24px; }
+          .fn-masthead { padding-bottom: 30px; }
+          .fn-list { gap: 52px 28px; }
+          .fn-card, .fn-card:first-child { padding: 16px; border-radius: 28px; }
+          .fn-card:first-child { grid-template-columns: 1fr; gap: 0; }
+          .fn-card:first-child .fn-card-img { aspect-ratio: 16 / 10; }
+          .fn-card:first-child .fn-card-body { padding-top: 24px; }
+          .fn-card:first-child .fn-card-title { font-size: 30px; }
         }
-
-        /* ── Nav ── */
-        .fn-nav {
-          position: sticky;
-          top: 0;
-          z-index: 30;
-          background: rgba(0,0,0,0.8);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border-bottom: 1px solid rgba(255,255,255,0.06);
+        @media(max-width: 540px) {
+          .fn-list { grid-template-columns: 1fr; }
+          .fn-card:first-child .fn-card-title { font-size: 28px; }
+          .fn-card-title { font-size: 24px; }
+          .fn-sub { font-size: 14px; }
+          .fn-card-img { aspect-ratio: 16 / 10; }
         }
-        .fn-nav-inner {
-          max-width: 880px;
-          margin: 0 auto;
-          padding: 14px 24px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-        }
-        .fn-back {
-          display: flex;
-          align-items: center;
-          gap: 7px;
-          text-decoration: none;
-          color: rgba(255,255,255,0.7);
-          font-family: var(--font-space-mono), monospace;
-          font-size: 10px;
-          letter-spacing: 0.3em;
-          text-transform: uppercase;
-          transition: color 0.15s;
-        }
-        .fn-back:hover { color: rgba(255,255,255,0.95); }
-        .fn-ig {
-          font-family: var(--font-space-mono), monospace;
-          font-size: 9.5px;
-          letter-spacing: 0.24em;
-          text-transform: uppercase;
-          color: rgba(255,225,140,0.7);
-          text-decoration: none;
-          transition: color 0.15s;
-        }
-        .fn-ig:hover { color: rgba(255,225,140,1); }
-
-        /* ── Body ── */
-        .fn-body {
-          max-width: 880px;
-          margin: 0 auto;
-          padding: 52px 24px 80px;
-        }
-
-        /* ── Masthead ── */
-        .fn-masthead { margin-bottom: 40px; }
-        .fn-eyebrow {
-          font-family: var(--font-space-mono), monospace;
-          font-size: 10px;
-          letter-spacing: 0.42em;
-          text-transform: uppercase;
-          color: rgba(255,255,255,0.38);
-          margin: 0 0 14px;
-        }
-        .fn-h1 {
-          font-family: var(--font-readex), sans-serif;
-          font-size: clamp(32px, 8vw, 60px);
-          font-weight: 600;
-          letter-spacing: -0.02em;
-          color: rgba(255,255,255,0.97);
-          margin: 0 0 16px;
-          line-height: 1.1;
-        }
-        .fn-sub {
-          font-family: var(--font-readex), sans-serif;
-          font-size: 15px;
-          font-weight: 300;
-          color: rgba(255,255,255,0.55);
-          line-height: 1.7;
-          margin: 0;
-          max-width: 520px;
-        }
-
-        /* ── Tabs ── */
-        .fn-tabs-wrap {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          margin-bottom: 36px;
-          padding-bottom: 24px;
-          border-bottom: 1px solid rgba(255,255,255,0.06);
-        }
-        .fn-tab {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          background: none;
-          border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 999px;
-          color: rgba(255,255,255,0.55);
-          font-family: var(--font-readex), sans-serif;
-          font-size: 12px;
-          font-weight: 400;
-          padding: 6px 14px;
-          cursor: pointer;
-          transition: color 0.15s, border-color 0.15s, background 0.15s;
-          letter-spacing: 0.01em;
-        }
-        .fn-tab:hover {
-          color: rgba(255,255,255,0.9);
-          border-color: rgba(255,255,255,0.28);
-        }
-        .fn-tab[data-active="true"] {
-          color: #000;
-          background: rgba(255,255,255,0.92);
-          border-color: rgba(255,255,255,0.92);
-        }
-        .fn-tab-count {
-          font-family: var(--font-space-mono), monospace;
-          font-size: 9px;
-          letter-spacing: 0.1em;
-          opacity: 0.6;
-        }
-
-        /* ── Cards ── */
-        .fn-list {
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-        }
-        .fn-empty {
-          font-family: var(--font-readex), sans-serif;
-          font-size: 14px;
-          color: rgba(255,255,255,0.38);
-          text-align: center;
-          padding: 48px 0;
-        }
-        .fn-card {
-          display: grid;
-          grid-template-columns: 280px 1fr;
-          background: #0a0a0c;
-          border: 1px solid rgba(255,255,255,0.07);
-          border-radius: 16px;
-          overflow: hidden;
-          text-decoration: none;
-          transition: border-color 0.2s, background 0.2s;
-          animation: fn-fadein 0.5s ease both;
-        }
-        .fn-card:hover {
-          border-color: rgba(255,255,255,0.18);
-          background: rgba(255,255,255,0.025);
-        }
-        .fn-card-img {
-          position: relative;
-          aspect-ratio: 4 / 3;
-          background: #111;
-          overflow: hidden;
-          flex-shrink: 0;
-        }
-        .fn-img {
-          transition: transform 0.5s var(--ease-out);
-        }
-        .fn-card:hover .fn-img {
-          transform: scale(1.04);
-        }
-        .fn-img-placeholder {
-          position: absolute;
-          inset: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: linear-gradient(135deg, #111 0%, #1a1a1e 100%);
-          font-family: var(--font-space-mono), monospace;
-          font-size: 10px;
-          letter-spacing: 0.34em;
-          text-transform: uppercase;
-          color: rgba(255,255,255,0.18);
-        }
-        .fn-card-cat {
-          position: absolute;
-          top: 12px;
-          left: 12px;
-          font-family: var(--font-space-mono), monospace;
-          font-size: 8.5px;
-          letter-spacing: 0.34em;
-          text-transform: uppercase;
-          color: rgba(255,225,140,0.92);
-          background: rgba(0,0,0,0.62);
-          backdrop-filter: blur(6px);
-          padding: 4px 8px;
-          border-radius: 3px;
-          border: 1px solid rgba(255,225,140,0.22);
-        }
-        .fn-card-body {
-          padding: 22px 24px 24px;
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-        .fn-card-meta {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 8px;
-        }
-        .fn-card-date, .fn-card-time {
-          font-family: var(--font-space-mono), monospace;
-          font-size: 9.5px;
-          letter-spacing: 0.22em;
-          color: rgba(255,255,255,0.35);
-        }
-        .fn-card-sep { color: rgba(255,255,255,0.2); font-size: 11px; }
-        .fn-card-views { font-family: var(--font-space-mono),monospace; font-size: 9.5px; letter-spacing: 0.18em; color: rgba(255,225,140,0.75); }
-        .fn-card-tool {
-          font-family: var(--font-space-mono), monospace;
-          font-size: 9px;
-          letter-spacing: 0.22em;
-          color: rgba(255,255,255,0.4);
-          border: 1px solid rgba(255,255,255,0.12);
-          border-radius: 3px;
-          padding: 2px 7px;
-        }
-        .fn-card-title {
-          font-family: var(--font-readex), sans-serif;
-          font-size: clamp(16px, 2.2vw, 20px);
-          font-weight: 500;
-          line-height: 1.3;
-          letter-spacing: -0.01em;
-          color: rgba(255,255,255,0.94);
-          margin: 4px 0 0;
-        }
-        .fn-card-subtitle {
-          font-family: var(--font-readex), sans-serif;
-          font-size: 12.5px;
-          font-weight: 300;
-          color: rgba(255,255,255,0.45);
-          margin: 0;
-        }
-        .fn-card-excerpt {
-          font-family: var(--font-readex), sans-serif;
-          font-size: 13.5px;
-          line-height: 1.65;
-          color: rgba(255,255,255,0.52);
-          margin: 4px 0 0;
-          font-weight: 300;
-          display: -webkit-box;
-          -webkit-line-clamp: 3;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        .fn-card-read {
-          font-family: var(--font-space-mono), monospace;
-          font-size: 10px;
-          letter-spacing: 0.22em;
-          color: rgba(255,225,140,0.65);
-          margin-top: 6px;
-          transition: color 0.15s;
-        }
-        .fn-card:hover .fn-card-read { color: rgba(255,225,140,1); }
-
-        /* ── Footer ── */
-        .fn-footer {
-          margin-top: 52px;
-          display: flex;
-          justify-content: center;
-        }
-        .fn-footer-back {
-          font-family: var(--font-space-mono), monospace;
-          font-size: 10px;
-          letter-spacing: 0.28em;
-          text-transform: uppercase;
-          color: rgba(255,255,255,0.45);
-          text-decoration: none;
-          border: 1px solid rgba(255,255,255,0.14);
-          border-radius: 999px;
-          padding: 10px 22px;
-          transition: color 0.15s, border-color 0.15s;
-        }
-        .fn-footer-back:hover { color: rgba(255,255,255,0.9); border-color: rgba(255,255,255,0.35); }
-
-        /* ── Responsive ── */
-        @media (max-width: 640px) {
-          .fn-body { padding: 36px 16px 64px; }
-          .fn-card {
-            grid-template-columns: 1fr;
-          }
-          .fn-card-img {
-            aspect-ratio: 16 / 9;
-          }
-          .fn-card-body { padding: 16px; }
-          .fn-nav-inner { padding: 12px 16px; }
-        }
-
-        @keyframes fn-fadein {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
+        @media(prefers-reduced-motion: reduce) { .fn-root *, .fn-root *::before, .fn-root *::after { animation: none !important; transition: none !important; } .fn-card:hover .fn-img, .fn-card:hover .fn-card-read span { transform: none; } }
       `}</style>
     </main>
   );

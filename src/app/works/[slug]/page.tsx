@@ -3,6 +3,9 @@ import Script from "next/script";
 import Link from "next/link";
 import { getWorkBySlug, workSlugs, worksData } from "@/data/works";
 import { notFound } from "next/navigation";
+import InnerPageNav from "@/components/InnerPageNav";
+import ScrollUnlock from "@/components/ScrollUnlock";
+import styles from "./work.module.css";
 
 const SITE_URL = "https://minehoooo.xyz";
 
@@ -60,6 +63,9 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   const nextWork = worksData[(currentIdx + 1) % worksData.length];
 
   const pageUrl = `${SITE_URL}/works/${work.slug}`;
+  const titleEnd = work.title.indexOf("》");
+  const titleMain = titleEnd >= 0 ? work.title.slice(0, titleEnd + 1) : work.title;
+  const titleEdition = titleEnd >= 0 ? work.title.slice(titleEnd + 1).trim() : "";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -104,6 +110,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       />
 
       <style>{`
+        body:has(.work-page-enter) { overflow: visible !important; }
         @keyframes workFadeIn {
           from { opacity: 0; transform: translateY(18px); }
           to   { opacity: 1; transform: translateY(0); }
@@ -116,36 +123,23 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         .next-work-thumb { transform: scale(1); transition: transform 0.8s cubic-bezier(0.4,0,0.2,1); }
         .next-work-card:hover .next-work-thumb { transform: scale(1.04); }
       `}</style>
-      <main className="work-page-enter" style={{ background: "#000", minHeight: "100dvh", overflowY: "auto", color: "#fff" }}>
+      <main className={`${styles.page} work-page-enter`}>
+        <ScrollUnlock />
+        <InnerPageNav active="works" />
 
-        {/* Top bar */}
-        <div style={{
-          position: "sticky", top: 0, zIndex: 10,
-          padding: "1.2rem 2rem",
-          display: "flex", justifyContent: "space-between", alignItems: "center",
-          background: "rgba(0,0,0,0.85)", backdropFilter: "blur(12px)",
-          borderBottom: "1px solid var(--white-ghost)",
-        }}>
-          <Link href="/#video" style={{ textDecoration: "none" }}>
-            <span style={{
-              fontFamily: "var(--font-space-mono), monospace",
-              fontSize: 9, letterSpacing: "0.32em", color: "var(--white-soft)",
-            }}>← MINEH4O</span>
-          </Link>
-          <span style={{
-            fontFamily: "var(--font-space-mono), monospace",
-            fontSize: 8, letterSpacing: "0.22em", color: "var(--white-dim)",
-          }}>{work.category}</span>
+        <div className={styles.breadcrumb}>
+          <Link href="/?section=video">← 回到影像作品</Link>
+          <span>{work.category} / {String(currentIdx + 1).padStart(2, "0")}</span>
         </div>
 
         {/* Hero: thumbnail or gradient */}
-        <div style={{ position: "relative", width: "100%", aspectRatio: "16/9", maxHeight: "60vh", overflow: "hidden" }}>
+        <section className={styles.hero} aria-labelledby="work-title">
           {thumb ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={thumb}
               alt={`${work.title} 官方視覺縮圖 - 在地影像工作者 MINEH4O 影像作品`}
-              style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.6)" }}
+              className={styles.heroImage}
             />
           ) : (
             <div style={{
@@ -155,29 +149,26 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                 : "linear-gradient(135deg, #050505 0%, #000 100%)",
             }} />
           )}
-          <div style={{
-            position: "absolute", inset: 0,
-            background: "linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 60%)",
-          }} />
-          <div style={{ position: "absolute", bottom: "2rem", left: "2rem", right: "2rem" }}>
-            <p style={{
-              fontFamily: "var(--font-space-mono), monospace",
-              fontSize: 8, letterSpacing: "0.35em", color: "var(--white-soft)", marginBottom: 10,
-            }}>{work.role} · {work.artist}</p>
-            <h1 style={{
-              fontFamily: "var(--font-bebas), serif",
-              fontSize: "clamp(2.4rem, 8vw, 7rem)", lineHeight: 1,
-              color: "#fff", letterSpacing: "0.01em", margin: 0,
-            }}>{work.title}</h1>
+          <div className={styles.heroShade} />
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>SELECTED WORK / {work.uploadDate.slice(0, 4)}</p>
+            <h1 id="work-title" className={styles.title}>
+              {titleMain}
+              {titleEdition && <span className={styles.edition}>{titleEdition}</span>}
+            </h1>
+            <div className={styles.heroFooter}>
+              <p>{work.role} <span> / </span> {work.artist}</p>
+              <a href="#work-film" className={styles.watch}>觀看作品 <span aria-hidden>↓</span></a>
+            </div>
           </div>
-        </div>
+        </section>
 
         {/* Content */}
-        <div style={{ maxWidth: 720, margin: "0 auto", padding: "3rem 2rem 6rem" }}>
+        <div className={styles.content}>
 
           {/* Video embed */}
           {work.youtubeId ? (
-            <div style={{ position: "relative", paddingBottom: "56.25%", height: 0, marginBottom: "3rem" }}>
+            <div id="work-film" className={styles.film}>
               <iframe
                 src={`https://www.youtube.com/embed/${work.youtubeId}?rel=0&modestbranding=1`}
                 title={work.title}
@@ -188,8 +179,8 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
               />
             </div>
           ) : work.igReelId ? (
-            <div style={{ marginBottom: "3rem" }}>
-              <div style={{ position: "relative", paddingBottom: "177.78%", height: 0, maxWidth: 360, margin: "0 auto" }}>
+            <div id="work-film" className={styles.verticalFilm}>
+              <div className={styles.instagramFrame}>
                 <iframe
                   src={`https://www.instagram.com/reel/${work.igReelId}/embed/`}
                   title={work.title}
@@ -219,10 +210,16 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           ) : null}
 
           {/* Divider */}
-          <div style={{ height: 1, background: "var(--white-ghost)", marginBottom: "2.5rem" }} />
+          <div className={styles.divider}>
+            {work.youtubeId && (
+              <a href={`https://www.youtube.com/watch?v=${work.youtubeId}`} target="_blank" rel="noopener noreferrer">
+                在 YouTube 觀看 ↗
+              </a>
+            )}
+          </div>
 
           {/* Description */}
-          <div style={{ marginBottom: "3rem" }}>
+          <div className={styles.description}>
             <p style={{
               fontFamily: "var(--font-space-mono), monospace",
               fontSize: 8, letterSpacing: "0.35em", color: "var(--white-muted)", marginBottom: "1.2rem",
@@ -236,7 +233,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           </div>
 
           {/* Credits */}
-          <div style={{ marginBottom: "3rem", padding: "1.5rem", border: "1px solid var(--white-ghost)" }}>
+          <div className={styles.facts}>
             <p style={{
               fontFamily: "var(--font-space-mono), monospace",
               fontSize: 8, letterSpacing: "0.35em", color: "var(--white-muted)", marginBottom: "1rem",
@@ -259,7 +256,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
           {/* Stats */}
           {work.stats && (work.stats.igViews || work.stats.views || work.stats.likes) && (
-            <div style={{ marginBottom: "3rem", padding: "1.5rem", border: "1px solid var(--white-ghost)" }}>
+            <div className={styles.facts}>
               <p style={{
                 fontFamily: "var(--font-space-mono), monospace",
                 fontSize: 8, letterSpacing: "0.35em", color: "var(--white-muted)", marginBottom: "1rem",
@@ -268,7 +265,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                 {(work.stats.igViews || work.stats.views) && (
                   <div>
                     <p style={{ fontFamily: "var(--font-space-mono), monospace", fontSize: 7, letterSpacing: "0.28em", color: "var(--white-muted)", marginBottom: 4 }}>VIEWS</p>
-                    <p style={{ fontFamily: "var(--font-bebas), serif", fontSize: "clamp(1.6rem,4vw,2.4rem)", color: "var(--white-primary)", letterSpacing: "0.04em", margin: 0 }}>
+                    <p style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(1.6rem,4vw,2.4rem)", color: "var(--white-primary)", letterSpacing: "0.04em", margin: 0 }}>
                       {((work.stats.igViews ?? work.stats.views ?? 0) >= 10000
                         ? ((work.stats.igViews ?? work.stats.views ?? 0) / 10000).toFixed(1).replace('.0','') + '萬'
                         : ((work.stats.igViews ?? work.stats.views ?? 0) >= 1000
@@ -280,7 +277,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                 {work.stats.likes && (
                   <div>
                     <p style={{ fontFamily: "var(--font-space-mono), monospace", fontSize: 7, letterSpacing: "0.28em", color: "var(--white-muted)", marginBottom: 4 }}>LIKES</p>
-                    <p style={{ fontFamily: "var(--font-bebas), serif", fontSize: "clamp(1.6rem,4vw,2.4rem)", color: "var(--white-primary)", letterSpacing: "0.04em", margin: 0 }}>
+                    <p style={{ fontFamily: "var(--font-geist-sans), sans-serif", fontSize: "clamp(1.6rem,4vw,2.4rem)", color: "var(--white-primary)", letterSpacing: "0.04em", margin: 0 }}>
                       {work.stats.likes >= 10000
                         ? (work.stats.likes / 10000).toFixed(1).replace('.0','') + '萬'
                         : work.stats.likes >= 1000
@@ -301,7 +298,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
           {/* Related works */}
           {related.length > 0 && (
-            <div>
+            <div className={styles.related}>
               <p style={{
                 fontFamily: "var(--font-space-mono), monospace",
                 fontSize: 8, letterSpacing: "0.35em", color: "var(--white-muted)", marginBottom: "1.2rem",
@@ -327,9 +324,9 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         </div>
 
         {/* Next Work */}
-        <Link href={`/works/${nextWork.slug}`} style={{ textDecoration: "none", display: "block" }}>
+        <Link href={`/works/${nextWork.slug}`} className={styles.nextLink} style={{ textDecoration: "none", display: "block" }}>
           <div className="next-work-card" style={{ padding: "0 2rem" }}>
-            <div style={{ maxWidth: 720, margin: "0 auto", padding: "3rem 0" }}>
+            <div className={styles.nextInner}>
               <p style={{
                 fontFamily: "var(--font-space-mono), monospace",
                 fontSize: 8, letterSpacing: "0.38em", color: "var(--white-dim)", marginBottom: "1.6rem",
@@ -359,7 +356,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                     fontSize: 7, letterSpacing: "0.22em", color: "var(--white-muted)", marginBottom: 8,
                   }}>{nextWork.role} · {nextWork.artist}</p>
                   <p style={{
-                    fontFamily: "var(--font-bebas), serif",
+                    fontFamily: "var(--font-geist-sans), sans-serif",
                     fontSize: "clamp(1.4rem, 4vw, 2.6rem)", lineHeight: 1.1,
                     color: "var(--white-primary)", letterSpacing: "0.01em",
                   }}>{nextWork.title}</p>
@@ -378,7 +375,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         }}>
           <Link href="/" style={{ textDecoration: "none" }}>
             <span style={{
-              fontFamily: "var(--font-bebas), serif",
+              fontFamily: "var(--font-geist-sans), sans-serif",
               fontSize: 18, letterSpacing: "0.08em", color: "var(--white-muted)",
             }}>MINEH4O</span>
           </Link>
