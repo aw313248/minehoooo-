@@ -31,6 +31,24 @@ export interface FieldNote {
 }
 
 export const fieldNotes: FieldNote[] = [
+  // ── 年度回顧：馬變成羊 ────────────────────────────────────────
+  {
+    slug:          "horse-to-sheep",
+    title:         "我把 2026 剪成一匹馬，最後牠變成羊",
+    issue:         "008",
+    subtitle:      "整套 Prompt 直接複製，換成你自己的素材和動物",
+    date:          "2026-12-28",
+    category:      "AI",
+    categoryLabel: "AI · YEAR RECAP",
+    tags:          ["AI", "Prompt", "年度回顧", "剪輯", "動態影像", "音效設計"],
+    excerpt:       "年度回顧不想只是照片輪播，所以我讓剪輯時間軸上的片段站起來變成一匹馬，跑完整年再變成羊。改了八版，整套 Prompt 放在這裡",
+    heroImage:     "/field-notes/horse-to-sheep/hero.jpg",
+    readingTime:   4,
+    articleType:   "editorial-v2",
+    triggerWord:   "變羊",
+    commentPrompt: "你明年想變成什麼？",
+  },
+
   // ── 莫札特出生地完整攻略 ──────────────────────────────────────
   {
     slug:          "mozart-birthplace-salzburg",
