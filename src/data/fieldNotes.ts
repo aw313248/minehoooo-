@@ -41,7 +41,7 @@ export const fieldNotes: FieldNote[] = [
     category:      "AI",
     categoryLabel: "AI · YEAR RECAP",
     tags:          ["AI", "Prompt", "年度回顧", "剪輯", "動態影像", "音效設計"],
-    excerpt:       "年度回顧不想只是照片輪播，所以我讓整條剪輯時間軸站起來變成一匹馬，跑完整年再捲成羊。改了九版，整套 Prompt 放在這裡",
+    excerpt:       "年度回顧不想只是照片輪播，所以我讓一匹像素馬在剪輯時間線上跑，一個月破一關，跑到 2027 變成羊。改了十二版，整套 Prompt 放在這裡",
     heroImage:     "/field-notes/horse-to-sheep/hero.jpg",
     readingTime:   4,
     articleType:   "editorial-v2",
