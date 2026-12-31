@@ -444,6 +444,10 @@ export default function WorkPhotography() {
           </p>
         </div>
 
+      </section>
+
+      {/* 以下放在 section 外：section 桌機是 h-screen + overflow-hidden，放裡面會被切掉 */}
+      <div style={{ background: "#000" }}>
       {/* ══ 平面設計 — WorkDesign（專輯封面 + petit/Probeer/PARK2/婚攝）══ */}
       <WorkDesign />
 
@@ -491,9 +495,9 @@ export default function WorkPhotography() {
         `}</style>
       </div>
 
-      </section>
+      </div>
 
-      {/* ══ SELECTED — 消失的畢業典禮（放在 section 外，桌機才捲得到）══ */}
+      {/* ══ SELECTED — 消失的畢業典禮 ══ */}
       <VanishedGraduation renderLightbox={p => <Lightbox {...p} />} />
     </>
   );
