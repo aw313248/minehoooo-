@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useInView } from "@/hooks/useInView";
 import WorkDesign from "@/components/WorkDesign";
+import VanishedGraduation from "@/components/VanishedGraduation";
 import { WordReveal } from "@/components/WordReveal";
 import { photoCategories, type PhotoCategory } from "@/data/photos";
 import { useLang } from "@/contexts/LangContext";
@@ -41,7 +43,8 @@ function Lightbox({ src, onClose, onPrev, onNext, hasPrev, hasNext, idx, total }
     touchX[1](null);
   }
 
-  return (
+  // 掛到 body：PageScroll 的容器有 transform，fixed 會跟著捲走，放大圖會跑到畫面外
+  return createPortal(
     <div className="fixed inset-0 z-[300] flex items-center justify-center"
       style={{
         background: `rgba(0,0,0,${mounted ? 0.92 : 0})`,
@@ -107,7 +110,8 @@ function Lightbox({ src, onClose, onPrev, onNext, hasPrev, hasNext, idx, total }
           </svg>
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -488,6 +492,9 @@ export default function WorkPhotography() {
       </div>
 
       </section>
+
+      {/* ══ SELECTED — 消失的畢業典禮（放在 section 外，桌機才捲得到）══ */}
+      <VanishedGraduation renderLightbox={p => <Lightbox {...p} />} />
     </>
   );
 }
